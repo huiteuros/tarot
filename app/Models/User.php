@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Title;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -67,6 +68,11 @@ class User extends Authenticatable
     public function gamePlayers(): HasMany
     {
         return $this->hasMany(GamePlayer::class);
+    }
+
+    public function titles(): HasMany
+    {
+        return $this->hasMany(Title::class)->orderBy('year', 'desc');
     }
 
     /**

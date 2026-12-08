@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateGameRequest;
 use App\Models\Game;
 use App\Models\User;
 use App\Repositories\GameRepository;
+use App\Services\ChampionTitleService;
 use App\Services\GameService;
 use App\Services\UserStatsService;
 use App\Services\WrappedService;
@@ -129,8 +130,9 @@ class GameController extends Controller
     /**
      * Afficher le classement des joueurs
      */
-    public function leaderboard(WrappedService $wrappedService)
+    public function leaderboard(WrappedService $wrappedService, ChampionTitleService $titleService)
     {
+        $titleService->awardCompletedYears();
         $users = $this->gameRepository->getLeaderboard();
         $badgesByPlayer = [];
         $badgeYear = null;

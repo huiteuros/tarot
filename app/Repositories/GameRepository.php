@@ -91,6 +91,7 @@ class GameRepository
     public function getLeaderboard(): Collection
     {
         return User::where('games_played', '>', 0)
+            ->with('titles')
             ->orderBy('elo', 'desc')
             ->get();
     }

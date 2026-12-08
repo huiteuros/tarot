@@ -52,6 +52,7 @@
                             <div class="bg-red-50 border border-red-100 rounded-lg p-5"><p class="text-sm font-medium text-red-800">Votre pire ennemi</p>@if($enemy)<p class="mt-1 text-xl font-bold text-gray-900">{{ $enemy['name'] }}</p><p class="text-sm text-gray-600">{{ number_format($enemy['lost'], 1, ',', ' ') }} points pris</p>@else<p class="mt-1 text-gray-600">Personne pour le moment.</p>@endif</div>
                             <div class="bg-green-50 border border-green-100 rounded-lg p-5"><p class="text-sm font-medium text-green-800">Votre victime favorite</p>@if($victim)<p class="mt-1 text-xl font-bold text-gray-900">{{ $victim['name'] }}</p><p class="text-sm text-gray-600">{{ number_format($victim['gained'], 1, ',', ' ') }} points pris</p>@else<p class="mt-1 text-gray-600">Personne pour le moment.</p>@endif</div>
                         </div>
+                        <div class="bg-white border border-gray-200 rounded-lg p-5 mt-4"><p class="text-sm font-medium text-indigo-700">Votre meilleur mate</p>@if($bestMates->isNotEmpty())<p class="mt-1 text-xl font-bold text-gray-900">{{ $bestMates->pluck('name')->implode(', ') }}</p><p class="text-sm text-gray-600">{{ number_format($bestMates->first()['points'], 0, ',', ' ') }} points gagnés ensemble</p>@else<p class="mt-1 text-gray-600">Personne pour le moment.</p>@endif</div>
                     @endif
                 </section>
 
@@ -90,6 +91,7 @@
                             <div class="flex justify-between gap-4 py-3"><span class="text-gray-600">Séries de victoires / défaites</span><strong>{{ $personal['best_win_streak'] }} / {{ $personal['best_loss_streak'] }}</strong></div>
                             <div class="flex justify-between gap-4 py-3"><span class="text-gray-600">Pire ennemi</span><strong class="text-right">{{ $enemy['name'] ?? 'Personne' }}</strong></div>
                             <div class="flex justify-between gap-4 py-3"><span class="text-gray-600">Victime favorite</span><strong class="text-right">{{ $victim['name'] ?? 'Personne' }}</strong></div>
+                            <div class="flex justify-between gap-4 py-3"><span class="text-gray-600">Meilleur mate</span><strong class="text-right">{{ $bestMates->isNotEmpty() ? $bestMates->pluck('name')->implode(', ') : 'Personne' }}</strong></div>
                         </div>
                     @else
                         <p class="text-gray-600">Vous n'avez pas joué de partie cette année.</p>

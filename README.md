@@ -30,6 +30,13 @@ Les scores sont calculés automatiquement selon les règles officielles du tarot
    - Modifier les comptes existants
    - Supprimer des joueurs (sauf vous-même)
 
+### Wrapped et titres
+
+- Le meilleur mate est le joueur avec lequel vous avez gagné le plus de points en étant dans la même équipe, en attaque ou en défense. Seules vos parties avec un score positif sont comptées.
+- À partir de 2026, le premier du classement à la fin du 31 décembre reçoit le titre permanent « Champion du monde » de cette année. En cas d'égalité, le compte créé en premier l'emporte.
+- Le titre est enregistré lors de la première consultation du classement après la fin de l'année. Le score de clôture est reconstitué à partir du classement actuel et des scores des parties jouées après le 31 décembre ; une fois enregistré, le titre ne change plus.
+- Exécuter `php artisan migrate` lors du déploiement pour créer la table des titres.
+
 ## 🛠️ Technologies utilisées
 
 - **Backend** : Laravel 11

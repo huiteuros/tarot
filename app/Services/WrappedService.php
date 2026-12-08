@@ -29,6 +29,7 @@ class WrappedService
 
         $players = [];
         $rivals = [];
+        $mates = [];
         $winStreak = 0;
         $lossStreak = 0;
         $bestWinStreak = 0;
@@ -63,6 +64,7 @@ class WrappedService
             }
             if ($user) {
                 $this->addRivalTransfers($game, $user->id, $rivals);
+                $this->addMatePoints($game, $user->id, $mates);
             }
         }
 
@@ -115,8 +117,28 @@ class WrappedService
         }
         $enemy = collect($rivals)->filter(fn ($rival) => $rival['lost'] > 0)->sortByDesc('lost')->first();
         $victim = collect($rivals)->filter(fn ($rival) => $rival['gained'] > 0)->sortByDesc('gained')->first();
+        $bestMatePoints = collect($mates)->max('points');
+        $bestMates = collect($mates)->filter(fn ($mate) => $mate['points'] === $bestMatePoints)->values();
 
-        return compact('games', 'players', 'personal', 'badges', 'enemy', 'victim', 'months', 'bestMonthCount', 'failedContracts', 'mostFailedCount');
+        return compact('games', 'players', 'personal', 'badges', 'enemy', 'victim', 'bestMates', 'months', 'bestMonthCount', 'failedContracts', 'mostFailedCount');
+    }
+
+    private function addMatePoints(Game $game, int $userId, array &$mates): void
+    {
+        $me = $game->gamePlayers->firstWhere('user_id', $userId);
+        if (!$me || $me->score <= 0) {
+            return;
+        }
+
+        foreach ($game->gamePlayers as $other) {
+            if ($other->user_id === $userId || (($me->role === 'defenseur') !== ($other->role === 'defenseur'))) {
+                continue;
+            }
+            if (!isset($mates[$other->user_id])) {
+                $mates[$other->user_id] = ['name' => $other->user->name, 'points' => 0];
+            }
+            $mates[$other->user_id]['points'] += $me->score;
+        }
     }
 
     private function addRivalTransfers(Game $game, int $userId, array &$rivals): void

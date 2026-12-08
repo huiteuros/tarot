@@ -29,6 +29,8 @@ class WrappedTest extends TestCase
         $this->assertEquals(50 / 3, $result['victim']['gained']);
         $this->assertSame($users[1]->name, $result['enemy']['name']);
         $this->assertEquals(10, $result['enemy']['lost']);
+        $this->assertSame([$users[1]->name], $result['bestMates']->pluck('name')->all());
+        $this->assertSame(40, $result['bestMates']->first()['points']);
         $this->assertSame($users[0]->name, collect($result['badges'])->firstWhere('title', 'Les bouts, à quoi ça sert ?')['winners'][0]);
         $this->assertSame([$users[1]->name], collect($result['badges'])->firstWhere('title', 'Miséreux')['winners']);
         $this->assertSame([$users[0]->name, $users[2]->name, $users[3]->name, $users[4]->name], collect($result['badges'])->firstWhere('title', 'Droitard')['winners']);
@@ -37,7 +39,7 @@ class WrappedTest extends TestCase
         $this->actingAs($users[0])->get('/wrapped?year=2025')
             ->assertOk()->assertSee('Wrapped 2025')->assertSee($users[1]->name)->assertSee('juin')
             ->assertSee('Du tarot, des copains, RIP sam, gg TT')->assertSee('Wrapped du tarot')->assertSee('Tout le monde le fait, nous aussi')
-            ->assertSee('Étapes du Wrapped')->assertSee('Votre récapitulatif 2025')->assertSee('Ne pas partager')->assertSee('Précédent')->assertSee('Suivant');
+            ->assertSee('Étapes du Wrapped')->assertSee('Votre meilleur mate')->assertSee('Votre récapitulatif 2025')->assertSee('Ne pas partager')->assertSee('Précédent')->assertSee('Suivant');
         $this->actingAs($users[0])->get('/wrapped?year=2024')
             ->assertOk()->assertSee('Aucune partie enregistrée');
         $this->actingAs(User::factory()->create())->get('/wrapped?year=2025')
@@ -120,6 +122,21 @@ class WrappedTest extends TestCase
         $this->assertSame(3, $result['personal']['best_loss_streak']);
         $this->actingAs($users[0])->get('/wrapped?year=2025')->assertOk()
             ->assertSee('Plus longue série de victoires')->assertSee('Plus longue série de défaites');
+    }
+
+    public function test_best_mates_include_defenders_and_only_positive_personal_scores(): void
+    {
+        $users = User::factory()->count(5)->create();
+        foreach ([['2025-01-01', 30], ['2025-01-02', -100], ['2026-01-01', 200]] as [$date, $score]) {
+            $game = Game::create(['played_at' => $date, 'nombre_joueurs' => 5, 'contract_type' => 'petite', 'contract_success' => false, 'points' => 40, 'oudlers' => 2]);
+            foreach ($users as $index => $user) {
+                $game->gamePlayers()->create(['user_id' => $user->id, 'role' => $index === 0 ? 'preneur' : ($index === 1 ? 'attaquant' : 'defenseur'), 'score' => $index === 2 ? $score : 0, 'elo_before' => 1200, 'elo_after' => 1200, 'elo_change' => 0]);
+            }
+        }
+        $result = app(WrappedService::class)->forYear(2025, $users[2]);
+        $this->assertSame([$users[3]->name, $users[4]->name], $result['bestMates']->pluck('name')->all());
+        $this->assertSame([30, 30], $result['bestMates']->pluck('points')->all());
+        $this->assertTrue(app(WrappedService::class)->forYear(2025, $users[0])['bestMates']->isEmpty());
     }
 
     public function test_leaderboard_badges_and_wrapped_link_are_seasonal_and_use_player_ids(): void

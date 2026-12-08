@@ -41,6 +41,15 @@
                                             </td>
                                             <td class="px-6 py-4">
                                                 <div class="text-sm font-medium text-gray-900">{{ $user->name }}</div>
+                                                @if($user->titles->isNotEmpty())
+                                                    <div class="flex flex-wrap gap-1 mt-2">
+                                                        @foreach($user->titles as $title)
+                                                            @if($title->type === 'world_champion')
+                                                                <span class="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-md">Champion du monde {{ $title->year }}</span>
+                                                            @endif
+                                                        @endforeach
+                                                    </div>
+                                                @endif
                                                 @if(!empty($badgesByPlayer[$user->id]))
                                                     <div class="flex flex-wrap gap-1 mt-2">
                                                         @foreach($badgesByPlayer[$user->id] as $badge)
