@@ -8,6 +8,7 @@ use App\Models\Game;
 use App\Repositories\GameRepository;
 use App\Services\GameService;
 use App\Services\UserStatsService;
+use App\Services\WrappedService;
 use Illuminate\Http\Request;
 
 class GameController extends Controller
@@ -127,11 +128,21 @@ class GameController extends Controller
     /**
      * Afficher le classement des joueurs
      */
-    public function leaderboard()
+    public function leaderboard(WrappedService $wrappedService)
     {
         $users = $this->gameRepository->getLeaderboard();
+        $badgesByPlayer = [];
+        $badgeYear = null;
+        if (WrappedService::isSeason()) {
+            $badgeYear = WrappedService::seasonYear();
+            foreach ($wrappedService->forYear($badgeYear)['badges'] as $badge) {
+                foreach ($badge['winner_ids'] as $winnerId) {
+                    $badgesByPlayer[$winnerId][] = $badge['title'];
+                }
+            }
+        }
 
-        return view('games.leaderboard', compact('users'));
+        return view('games.leaderboard', compact('users', 'badgesByPlayer', 'badgeYear'));
     }
 
     /**

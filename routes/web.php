@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WrappedController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,7 @@ Route::middleware('auth')->group(function () {
     
     // Route pour les statistiques personnelles
     Route::get('/stats', [GameController::class, 'stats'])->name('games.stats');
+    Route::get('/wrapped', [WrappedController::class, 'show'])->name('wrapped.show');
     
     // Routes admin pour la gestion des utilisateurs
     Route::prefix('admin')->name('admin.')->group(function () {
