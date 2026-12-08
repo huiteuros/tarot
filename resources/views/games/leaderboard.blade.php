@@ -10,6 +10,9 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <h3 class="text-2xl font-bold mb-6">🏆 Classement des Joueurs</h3>
+                    @if($badgeYear !== null && !empty($badgesByPlayer))
+                        <p class="text-sm text-gray-500 mb-4">Récompenses Wrapped {{ $badgeYear }}</p>
+                    @endif
                     
                     @if($users->isEmpty())
                         <p class="text-gray-600">Aucune partie jouée pour le moment.</p>
@@ -36,10 +39,15 @@
                                                     @endif
                                                 </span>
                                             </td>
-                                            <td class="px-6 py-4 whitespace-nowrap">
-                                                <a href="{{ route('games.user-stats', $user) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-900 hover:underline">
-                                                    {{ $user->name }}
-                                                </a>
+                                            <td class="px-6 py-4">
+                                                <div class="text-sm font-medium text-gray-900">{{ $user->name }}</div>
+                                                @if(!empty($badgesByPlayer[$user->id]))
+                                                    <div class="flex flex-wrap gap-1 mt-2">
+                                                        @foreach($badgesByPlayer[$user->id] as $badge)
+                                                            <span class="px-2 py-1 text-xs font-medium bg-indigo-50 text-indigo-700 rounded-md">{{ $badge }}</span>
+                                                        @endforeach
+                                                    </div>
+                                                @endif
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
